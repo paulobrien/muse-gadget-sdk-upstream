@@ -1,0 +1,68 @@
+# Licensed under the Apache License, Version 2.0; see LICENSE in the root
+# directory of this source tree.
+
+# Builds the Pocket-Dongle-S3's firmware and publishes its own flashing page
+# (pocket-dongle-page/README.md) from the fork. Only on this branch: it isn't
+# part of the SDK.
+name: Pocket-Dongle-S3 page
+
+on:
+  push:
+    branches: [pocket-dongle-flasher]
+
+permissions:
+  contents: read
+
+# A newer push waits for the last one's deploy to finish.
+concurrency:
+  group: pocket-dongle-page
+  cancel-in-progress: false
+
+env:
+  IDF_VERSION: v6.0.3
+  IDF_IMAGE: espressif/idf
+  IDF_IMAGE_DIGEST: sha256:54278f2c01e6e759502e2f04c9103589c17528923426f4d63193490c7a08f555
+
+jobs:
+  build:
+    name: Build firmware and page
+    if: github.repository == 'paulobrien/muse-gadget-sdk-upstream'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Pull the ESP-IDF image
+        run: .github/esp32/pull_idf_image.sh "$IDF_IMAGE" "$IDF_VERSION" "$IDF_IMAGE_DIGEST"
+
+      # At this path in the container too, as the build records it. No SDK
+      # token: each person sends their own to their dongle from the page.
+      - name: Build
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e IDF_CCACHE_ENABLE=0 \
+            -v "$PWD:$PWD" -w "$PWD/esp32" "$IDF_IMAGE:$IDF_VERSION" \
+            bash -c 'git config --global --add safe.directory "*" && tools/board.sh pocket-dongle-s3 build'
+
+      - name: Assemble the page
+        run: python3 pocket-dongle-page/build_site.py esp32/build-pocket-dongle-s3 site "$GITHUB_SHA"
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Publish page
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
