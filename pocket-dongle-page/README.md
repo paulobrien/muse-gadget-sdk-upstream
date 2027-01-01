@@ -8,7 +8,7 @@ around it, and stops if the HTML it changes has moved.
 | File | What it is |
 |---|---|
 | `text.json` | The page's words in each language. Keys that web-flasher/i18n.js has replace its text |
-| `top.html`, `intro.html` | The header and everything above the installer; text comes from `text.json` |
+| `top.html`, `intro.html`, `boot.html` | The header, everything above the installer, and its "hold BOOT" step; text comes from `text.json` |
 | `page.css` | Layout, in the design system's tokens |
 | `pds.css`, `theme.js` | The compiled Paul Design System (Fun theme) and its light and dark switch, copied from `paulobrien/bot-board`'s `public/`. MIT, see `pds-LICENSE.txt`. Don't edit them here |
 | `images/` | The dongle's photo, with example values put on its screen, and the screens `screens.c` draws |

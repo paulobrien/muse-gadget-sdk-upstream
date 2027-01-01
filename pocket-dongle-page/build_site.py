@@ -85,6 +85,10 @@ def page(source: str) -> str:
 """)
     source = replace(source, "<body>\n  <main>\n", "<body>\n" + part("top.html") + '  <main id="main" tabindex="-1">\n')
     source = between(source, '    <header class="page-head">', "    <noscript>", part("intro.html"))
+    # A new dongle takes an install only if BOOT is held as it's plugged in: its own step, before Install.
+    source = replace(source, '    <section class="card step" id="step-install">', part("boot.html") + '    <section class="card step" id="step-install">')
+    source = replace(source, '<span class="badge">2</span>\n        <h2 data-i18n="install.heading">', '<span class="badge">3</span>\n        <h2 data-i18n="install.heading">')
+    source = replace(source, '        <p class="note" data-i18n="install.note">', '        <p class="after" data-i18n="dongle.after">' + html.escape(TEXT["en"]["dongle.after"], quote=False) + '</p>\n        <p class="note" data-i18n="install.note">')
     # The design system's controls. page.js sets none of these classes.
     source = source.replace('class="button secondary small"', 'class="pds-button pds-button-sm pds-button-outline"')
     source = source.replace('class="button secondary"', 'class="pds-button pds-button-outline"')

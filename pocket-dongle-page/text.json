@@ -54,7 +54,16 @@
     "dongle.find.not": "It isn't the LilyGO T-Dongle-S3, which looks much the same but isn't supported here.",
     "dongle.buy.note": "This isn't an affiliate link, and the seller has nothing to do with this page. Check the listing before you buy, as sellers can change them.",
     "dongle.install": "Install it",
-    "dongle.install.text": "You need the dongle, a computer with Chrome or Edge, 2.4 GHz Wi-Fi, the Muse app and an SDK token. The token you enter here goes straight to your dongle over USB, not to this site."
+    "dongle.install.text": "You need the dongle, a computer with Chrome or Edge, 2.4 GHz Wi-Fi, the Muse app and an SDK token. The token you enter here goes straight to your dongle over USB, not to this site.",
+    "dongle.boot": "Hold BOOT while you plug it in",
+    "dongle.boot.text": "A new dongle can't be installed on until you do this. If it's already plugged in, unplug it first.",
+    "dongle.boot.hold": "Press and hold the dongle's BOOT button.",
+    "dongle.boot.plug": "Keep holding it while you plug the dongle into your computer, then let go.",
+    "dongle.boot.screen": "The screen may stay blank. That's normal.",
+    "dongle.after": "When the install ends, unplug the dongle and plug it back in without holding BOOT. If this page couldn't check its version or send your token, do that now under “Already installed?” below.",
+    "footer.boot.before": "Dongle not showing up? Unplug it, then hold ",
+    "footer.boot.after": " while you plug it back in.",
+    "note.pocket-dongle-s3": "Muse replaces the dongle's current firmware. To go back to it later, back up the flash first: `python -m esptool --chip esp32s3 -p PORT read-flash 0 ALL pocket-dongle-factory.bin`. After installing, open the Muse app, turn on **Allow community devices** under **Settings > Devices > Developer mode**, then add the dongle under **Settings > Devices** (the **+** icon) and press **BOOT** when its screen asks. If the picture is upside down, press **BOOT** twice quickly. Then try asking Muse: “Scan my home network with the Pocket-Dongle-S3”."
   },
   "ja": {
     "page.title": "Muse用Pocket-Dongle-S3",
@@ -111,7 +120,16 @@
     "dongle.find.not": "LilyGO T-Dongle-S3ではないこと。見た目はよく似ていますが、このファームウェアは対応していません。",
     "dongle.buy.note": "アフィリエイトリンクではなく、販売者はこのページと無関係です。商品ページの内容は変わることがあるため、購入前に確認してください。",
     "dongle.install": "インストールする",
-    "dongle.install.text": "必要なもの：ドングル、ChromeまたはEdgeを使えるPC、2.4 GHzのWi-Fi、Museアプリ、SDKトークン。ここに入力したトークンは、このサイトには送られず、USBで直接ドングルに送られます。"
+    "dongle.install.text": "必要なもの：ドングル、ChromeまたはEdgeを使えるPC、2.4 GHzのWi-Fi、Museアプリ、SDKトークン。ここに入力したトークンは、このサイトには送られず、USBで直接ドングルに送られます。",
+    "dongle.boot": "BOOTを押しながら差し込む",
+    "dongle.boot.text": "新品のドングルは、この操作をしないとインストールできません。すでに挿してある場合は、先に抜いてください。",
+    "dongle.boot.hold": "ドングルのBOOTボタンを押し続けます。",
+    "dongle.boot.plug": "押したままドングルをPCに挿し、その後ボタンを離します。",
+    "dongle.boot.screen": "画面に何も表示されないことがありますが、正常です。",
+    "dongle.after": "インストールが終わったら、ドングルをいったん抜き、BOOTを押さずに差し込み直します。このページがバージョンの確認やトークンの送信をできなかった場合は、そのあと下の「インストール済みの場合」から行ってください。",
+    "footer.boot.before": "ドングルが表示されない場合：いったん抜き、",
+    "footer.boot.after": " を押しながら差し込み直してください。",
+    "note.pocket-dongle-s3": "Museはドングルの現在のファームウェアを上書きします。あとから元に戻せるよう、事前にフラッシュメモリをバックアップしてください：`python -m esptool --chip esp32s3 -p PORT read-flash 0 ALL pocket-dongle-factory.bin`。インストール後、Museアプリの **Settings > Devices > Developer mode** で **Allow community devices** をオンにし、**Settings > Devices** の **+** からドングルを追加して、画面の指示が出たら **BOOT** を押します。表示が上下逆の場合は、**BOOT** を素早く2回押してください。これでMuseはドングルをホームネットワークへの入口として使えます。「Pocket-Dongle-S3でホームネットワークをスキャンして」と頼んでみてください。"
   },
   "pt-BR": {
     "page.title": "Pocket-Dongle-S3 para o Muse",
@@ -168,6 +186,15 @@
     "dongle.find.not": "Não é o LilyGO T-Dongle-S3, que é muito parecido, mas não é compatível com este firmware.",
     "dongle.buy.note": "Este não é um link de afiliado, e o vendedor não tem relação com esta página. Confira o anúncio antes de comprar, pois ele pode mudar.",
     "dongle.install": "Instale",
-    "dongle.install.text": "Você precisa do dongle, de um computador com Chrome ou Edge, de Wi-Fi de 2,4 GHz, do app Muse e de um token do SDK. O token digitado aqui vai direto para o dongle por USB, não para este site."
+    "dongle.install.text": "Você precisa do dongle, de um computador com Chrome ou Edge, de Wi-Fi de 2,4 GHz, do app Muse e de um token do SDK. O token digitado aqui vai direto para o dongle por USB, não para este site.",
+    "dongle.boot": "Segure BOOT ao conectar",
+    "dongle.boot.text": "Um dongle novo só aceita a instalação depois disso. Se ele já estiver conectado, desplugue-o primeiro.",
+    "dongle.boot.hold": "Pressione e segure o botão BOOT do dongle.",
+    "dongle.boot.plug": "Continue segurando enquanto conecta o dongle ao computador e depois solte.",
+    "dongle.boot.screen": "A tela pode ficar apagada. Isso é normal.",
+    "dongle.after": "Ao terminar a instalação, desplugue o dongle e conecte-o de novo sem segurar BOOT. Se esta página não conseguiu verificar a versão ou enviar o token, faça isso agora na seção “Já instalou?” abaixo.",
+    "footer.boot.before": "O dongle não aparece? Desplugue-o e segure ",
+    "footer.boot.after": " ao conectá-lo de novo.",
+    "note.pocket-dongle-s3": "O Muse substitui o firmware atual do dongle. Para poder voltar a ele depois, faça antes um backup da memória flash: `python -m esptool --chip esp32s3 -p PORT read-flash 0 ALL pocket-dongle-factory.bin`. Depois de instalar, abra o app Muse, ative **Allow community devices** em **Settings > Devices > Developer mode**, adicione o dongle em **Settings > Devices** (o ícone **+**) e pressione **BOOT** quando a tela pedir. Se a imagem estiver de cabeça para baixo, pressione **BOOT** duas vezes rapidamente. O Muse passa a usá-lo como entrada para a sua rede doméstica: experimente pedir ao Muse que escaneie a sua rede doméstica com o Pocket-Dongle-S3."
   }
 }
