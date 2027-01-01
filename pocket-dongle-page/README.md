@@ -1,9 +1,27 @@
 # The Pocket-Dongle-S3's flashing page
 
-An unofficial page that flashes only the Pocket-Dongle-S3. It's this
-repository's [web flasher](../web-flasher/README.md) with its own words, one
-board and links to this fork: `build_site.py` makes it, and stops if the text
-it changes has moved.
+An unofficial page that explains, helps people buy and flashes only the
+Pocket-Dongle-S3. The installer is this repository's [web
+flasher](../web-flasher/README.md), unchanged; `build_site.py` puts the page
+around it, and stops if the HTML it changes has moved.
+
+| File | What it is |
+|---|---|
+| `text.json` | The page's words in each language. Keys that web-flasher/i18n.js has replace its text |
+| `top.html`, `intro.html` | The header and everything above the installer; text comes from `text.json` |
+| `page.css` | Layout, in the design system's tokens |
+| `pds.css`, `theme.js` | The compiled Paul Design System (Fun theme) and its light and dark switch, copied from `paulobrien/bot-board`'s `public/`. Don't edit them here |
+| `images/` | The dongle's photo, with example values put on its screen, and the screens `screens.c` draws |
+| `build_site.py` | Makes the site. The AliExpress links are at its top |
+
+To draw the screens again after changing `view.c`, from this folder:
+
+```sh
+E=../esp32; cc -std=gnu11 -D'CONFIG_HOMEHUB_BUTTON_LABEL="BOOT"' \
+  -DCONFIG_HOMEHUB_LED_BACKEND_POCKET_DONGLE_ST7735=1 \
+  -I$E/main/boards/pocket-dongle-s3 -I$E/main screens.c $E/main/pixel_font.c -o /tmp/screens
+/tmp/screens /tmp   # home, traffic, device and pair.ppm: save each at 4x as images/screen-*.png
+```
 
 This branch, `pocket-dongle-flasher`, is `esp32/pocket-dongle-s3` plus this
 folder and `.github/workflows/pocket-dongle-page.yml`. **A push to it builds

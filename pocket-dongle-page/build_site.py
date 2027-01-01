@@ -6,8 +6,8 @@
 Usage: build_site.py BUILD_DIR SITE_DIR COMMIT
 
 Packages the firmware in BUILD_DIR and writes the whole page to SITE_DIR. The
-installer is web-flasher/ as it is; this changes only its words, its list of
-boards and its links, and stops if the text it changes has moved.
+installer is web-flasher/ as it is. This adds the page around it, in the design
+system's style, and stops if what it changes in index.html has moved.
 """
 
 import html
@@ -18,33 +18,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 FLASHER = ROOT / "web-flasher"
 BOARD = "pocket-dongle-s3"
 REPO = "https://github.com/paulobrien/muse-gadget-sdk-upstream"
 GUIDE = f"{REPO}/blob/esp32/{BOARD}/esp32/devices/README.md#{BOARD}"
 
+BUY = "https://www.aliexpress.com/item/1005009024098181.html"
+SEARCH = "https://www.aliexpress.com/wholesale?SearchText=Pocket-Dongle-S3+N16R8+0.96"
 # By language: every key replaces web-flasher/i18n.js's text, or adds to it.
-TEXT = {
-    "en": {
-        "page.title": "Pocket-Dongle-S3 for Muse",
-        "page.lede": "Turn a Pocket-Dongle-S3 into a Muse Home Link gadget, straight from Chrome or Edge on a desktop computer. Its screen shows the connection, your network and live traffic.",
-        "dongle.unofficial": "Unofficial and experimental: a community build, not made or supported by Meta. It has been tested on one Pocket-Dongle-S3 0.96. Once paired, it gives your Muse a way into your home network.",
-        "dongle.guide": "What it does, and how to use its button and screen",
-    },
-    "ja": {
-        "page.title": "Muse用Pocket-Dongle-S3",
-        "page.lede": "PCのChromeまたはEdgeから直接、Pocket-Dongle-S3をMuseのHome Linkガジェットにします。画面には接続状態、ネットワーク、通信量が表示されます。",
-        "dongle.unofficial": "非公式の実験的なファームウェアです。コミュニティによるビルドで、Metaが作成・サポートするものではありません。動作確認はPocket-Dongle-S3 0.96の1台のみです。ペアリングすると、Museがホームネットワークにアクセスできるようになります。",
-        "dongle.guide": "機能と、ボタンや画面の使い方（英語）",
-    },
-    "pt-BR": {
-        "page.title": "Pocket-Dongle-S3 para o Muse",
-        "page.lede": "Transforme um Pocket-Dongle-S3 em um gadget Home Link do Muse, direto do Chrome ou do Edge no computador. A tela mostra a conexão, a rede e o tráfego em tempo real.",
-        "dongle.unofficial": "Não oficial e experimental: uma versão da comunidade, que não é feita nem tem suporte da Meta. Foi testada em um único Pocket-Dongle-S3 0.96. Depois de pareado, ele dá ao seu Muse acesso à sua rede doméstica.",
-        "dongle.guide": "O que ele faz e como usar o botão e a tela (em inglês)",
-    },
-}
+TEXT = json.loads((HERE / "text.json").read_text())
 
 
 def replace(text: str, old: str, new: str) -> str:
@@ -75,21 +59,43 @@ def strings(source: str) -> str:
     return source
 
 
+def between(text: str, start: str, end: str, new: str) -> str:
+    """text with everything from start up to end replaced; end stays."""
+    replace(text, start, start)   # each only once
+    i = text.index(start)
+    return text[:i] + new + text[text.index(end, i):]
+
+
+def part(name: str) -> str:
+    """One of this folder's HTML files, with its English text and links."""
+    out = (HERE / name).read_text()
+    for key, url in (("GUIDE", GUIDE), ("BUY", BUY), ("SEARCH", SEARCH)):
+        out = out.replace("{{%s}}" % key, html.escape(url))
+    return re.sub(r'(data-i18n="([^"]+)"[^>]*>)(?=</)', lambda m: m[1] + html.escape(TEXT["en"][m[2]], quote=False), out)
+
+
 def page(source: str) -> str:
-    flasher = (FLASHER / "i18n.js").read_text()
-    for key in ("page.title", "page.lede"):
-        old = json.loads(re.search(rf'^    "{re.escape(key)}": (".*"),$', flasher, re.M)[1])
-        source = replace(source, f'data-i18n="{key}">{html.escape(old, quote=False)}<',
-                         f'data-i18n="{key}">{html.escape(TEXT["en"][key], quote=False)}<')
-    source = replace(source, "<title>Muse Gadget Web Flasher</title>", f"<title>{TEXT['en']['page.title']}</title>")
-    source = replace(source, "    <noscript>\n", f"""    <p class="warning" data-i18n="dongle.unofficial">{TEXT["en"]["dongle.unofficial"]}</p>
-    <p><a href="{GUIDE}" data-i18n="dongle.guide">{TEXT["en"]["dongle.guide"]}</a></p>
-    <noscript>
+    title, lede = (html.escape(TEXT["en"][k]) for k in ("page.title", "page.lede"))
+    source = replace(source, '<html lang="en">', '<html lang="en" data-theme="fun">')
+    source = replace(source, "<title>Muse Gadget Web Flasher</title>",
+                     f'<title>{title}</title>\n  <meta name="description" content="{lede}">')
+    source = between(source, "  <style>", "</head>", """  <link rel="stylesheet" href="pds.css">
+  <link rel="stylesheet" href="page.css">
+  <script src="theme.js"></script>
 """)
+    source = replace(source, "<body>\n  <main>\n", "<body>\n" + part("top.html") + '  <main id="main" tabindex="-1">\n')
+    source = between(source, '    <header class="page-head">', "    <noscript>", part("intro.html"))
+    # The design system's controls. page.js sets none of these classes.
+    source = source.replace('class="button secondary small"', 'class="pds-button pds-button-sm pds-button-outline"')
+    source = source.replace('class="button secondary"', 'class="pds-button pds-button-outline"')
+    source = source.replace('class="button"', 'class="pds-button pds-button-primary"')
+    source = replace(source, '<input id="token"', '<input id="token" class="pds-input"')
+    source = replace(source, '<select id="board"', '<select id="board" class="pds-input"')
     # The dongle has none of the settings this card changes; its elements stay for page.js.
     source = replace(source, '<details class="card" id="settings">', '<details class="card" id="settings" hidden>')
     source = replace(source, 'id="commit" href="https://github.com/meta/muse-gadget-sdk"', f'id="commit" href="{REPO}"')
-    return replace(source, "    </footer>", '      <br><a href="LICENSE.txt">Apache License 2.0</a>\n    </footer>')
+    source = replace(source, '    <footer class="note">', '  </main>\n    <footer class="foot note"><p>')
+    return replace(source, "    </footer>\n  </main>", '    </p><p><a href="LICENSE.txt">Apache License 2.0</a></p></footer>')
 
 
 def main() -> None:
@@ -104,6 +110,9 @@ def main() -> None:
     site.mkdir(parents=True, exist_ok=True)
     for script in FLASHER.glob("*.js"):
         shutil.copy(script, site)
+    for name in ("pds.css", "page.css", "theme.js"):
+        shutil.copy(HERE / name, site)
+    shutil.copytree(HERE / "images", site / "images")
     shutil.copytree(FLASHER / "vendor/esp-web-tools", site / "vendor/esp-web-tools")
     shutil.copy(ROOT / "LICENSE", site / "LICENSE.txt")
     (site / "i18n.js").write_text(strings((FLASHER / "i18n.js").read_text()))
