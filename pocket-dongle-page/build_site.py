@@ -95,7 +95,7 @@ def page(source: str) -> str:
     source = replace(source, '<details class="card" id="settings">', '<details class="card" id="settings" hidden>')
     source = replace(source, 'id="commit" href="https://github.com/meta/muse-gadget-sdk"', f'id="commit" href="{REPO}"')
     source = replace(source, '    <footer class="note">', '  </main>\n    <footer class="foot note"><p>')
-    return replace(source, "    </footer>\n  </main>", '    </p><p><a href="LICENSE.txt">Apache License 2.0</a></p></footer>')
+    return replace(source, "    </footer>\n  </main>", '    </p><p><a href="LICENSE.txt">Apache License 2.0</a> · <a href="pds-LICENSE.txt">Paul Design System: MIT</a></p></footer>')
 
 
 def main() -> None:
@@ -110,7 +110,7 @@ def main() -> None:
     site.mkdir(parents=True, exist_ok=True)
     for script in FLASHER.glob("*.js"):
         shutil.copy(script, site)
-    for name in ("pds.css", "page.css", "theme.js"):
+    for name in ("pds.css", "pds-LICENSE.txt", "page.css", "theme.js"):
         shutil.copy(HERE / name, site)
     shutil.copytree(HERE / "images", site / "images")
     shutil.copytree(FLASHER / "vendor/esp-web-tools", site / "vendor/esp-web-tools")
